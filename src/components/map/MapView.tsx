@@ -226,7 +226,6 @@ export function MapView({ isFullscreen, setIsFullscreen }: MapViewProps) {
       <ConfirmationModal
         isOpen={!!farmToDelete}
         title="Excluir Fazenda Permanentemente?"
-        message={`Você está prestes a excluir permanentemente a fazenda "${farmToDelete?.name}" do seu histórico local. Esta ação não poderá ser desfeita e todos os dados geográficos e métricas associados serão perdidos.`}
         onConfirm={confirmDelete}
         onCancel={() => setFarmToDelete(null)}
       />

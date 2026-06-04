@@ -44,9 +44,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      
+
       {/* Toast container floating in top-right corner */}
-      <div className="fixed top-6 right-6 z-[9999] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+      <div className="fixed top-6 right-6 z-9999 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
         {toasts.map((t) => {
           let Icon = CheckCircle;
           let borderClass = "border-emerald-500/20";
@@ -72,7 +72,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             >
               <div className="flex items-center gap-3">
                 <Icon size={18} className={`shrink-0 ${iconColor}`} />
-                <span className="text-xs font-semibold leading-tight">{t.message}</span>
+                <span className="text-xs font-semibold leading-tight">
+                  {t.message}
+                </span>
               </div>
               <button
                 onClick={() => removeToast(t.id)}

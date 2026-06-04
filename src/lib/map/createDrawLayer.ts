@@ -8,6 +8,7 @@ export function createDrawLayer() {
   const layer = new VectorLayer({
     source,
     style: farmPolygonStyle,
+    zIndex: 10,
   });
 
   return {

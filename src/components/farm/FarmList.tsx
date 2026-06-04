@@ -1,5 +1,5 @@
 import { Farm } from "@/types/farm.types";
-import { List, MapPin, Trash2, Calendar, ChevronRight } from "lucide-react";
+import { List, Trash2, Calendar, ChevronRight } from "lucide-react";
 
 interface FarmListProps {
   farms: Farm[];

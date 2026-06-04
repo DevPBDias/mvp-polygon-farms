@@ -23,7 +23,7 @@ export function ExportPanel({
   };
 
   return (
-    <div className="absolute bottom-4 right-4 z-10 flex gap-1.5 rounded-2xl border border-white/20 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
+    <div className="fixed bottom-4 right-4 z-[60] flex gap-1.5 rounded-2xl border border-white/20 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
       <input
         type="file"
         ref={fileInputRef}

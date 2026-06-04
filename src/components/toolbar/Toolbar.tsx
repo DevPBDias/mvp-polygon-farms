@@ -7,7 +7,7 @@ interface ToolbarProps {
 
 export function Toolbar({ onDraw, onClear }: ToolbarProps) {
   return (
-    <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2 flex gap-1.5 rounded-2xl border border-white/20 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
+    <div className="fixed left-1/2 top-4 z-[60] -translate-x-1/2 flex gap-1.5 rounded-2xl border border-white/20 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
       <button
         onClick={onDraw}
         title="Desenhar Fazenda"

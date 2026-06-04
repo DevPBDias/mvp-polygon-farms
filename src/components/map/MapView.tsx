@@ -22,6 +22,11 @@ import { FarmMetrics } from "@/types/farm.types";
 import { MapContainer } from "./MapContainer";
 import { Toolbar } from "../toolbar/Toolbar";
 import { AreaPanel } from "../toolbar/AreaPanel";
+import { exportGeoJson } from "@/lib/map/exportGeoJson";
+import { downloadFile } from "@/lib/map/downloadFile";
+import { importGeoJson } from "@/lib/map/importGeoJson";
+import { exportMapAsImage } from "@/lib/map/exportMapAsImage";
+import { ExportPanel } from "../toolbar/ExportPanel";
 
 export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -167,11 +172,67 @@ export function MapView() {
     lastFeatureRef.current = null;
   }
 
+  function handleExportGeoJson() {
+    if (!lastFeatureRef.current) {
+      return;
+    }
+
+    const geoJson = exportGeoJson(lastFeatureRef.current);
+
+    downloadFile(geoJson, "fazenda.geojson", "application/json");
+  }
+
+  function handleImportGeoJson(file: File) {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const source = vectorSourceRef.current;
+
+      if (!source || !reader.result) {
+        return;
+      }
+
+      source.clear();
+
+      const imported = importGeoJson(reader.result as string);
+      const feature = Array.isArray(imported) ? imported[0] : imported;
+
+      if (!feature) {
+        return;
+      }
+
+      source.addFeature(feature);
+
+      lastFeatureRef.current = feature;
+
+      const geometry = feature.getGeometry();
+
+      if (geometry instanceof Polygon) {
+        updateMetrics(geometry);
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
+  function handleExportImage() {
+    if (!containerRef.current) {
+      return;
+    }
+
+    exportMapAsImage(containerRef.current);
+  }
+
   return (
     <section className="relative h-full w-full">
       {isReady && (
         <>
           <Toolbar onDraw={handleStartDrawing} onClear={handleClear} />
+          <ExportPanel
+            onExportGeoJson={handleExportGeoJson}
+            onExportImage={handleExportImage}
+            onImportGeoJson={handleImportGeoJson}
+          />
 
           <AreaPanel metrics={metrics} />
         </>

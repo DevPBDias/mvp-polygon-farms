@@ -1,17 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import Map from "ol/Map";
+import Feature from "ol/Feature";
+import Draw from "ol/interaction/Draw";
+import Polygon from "ol/geom/Polygon";
+import VectorSource from "ol/source/Vector";
 
-import { MAP_CONFIG } from "@/lib/map/constants";
-import { MapContainer } from "./MapContainer";
-import { MapViewProps } from "@/types/map.types";
 import { createMap } from "@/lib/map/createMap";
+import { createDrawLayer } from "@/lib/map/createDrawLayer";
+import { createDrawInteraction } from "@/lib/map/createDrawInteraction";
+import { clearFeatures } from "@/lib/map/clearFeatures";
+import { MAP_CONFIG } from "@/lib/map/constants";
 
-export function MapView({ onMapReady }: MapViewProps) {
+import { calculateArea } from "@/lib/map/calculateArea";
+import { calculatePerimeter } from "@/lib/map/calculatePerimeter";
+
+import { FarmMetrics } from "@/types/farm.types";
+
+import { MapContainer } from "./MapContainer";
+import { Toolbar } from "../toolbar/Toolbar";
+import { AreaPanel } from "../toolbar/AreaPanel";
+
+export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const mapRef = useRef<Map | null>(null);
+
+  const drawRef = useRef<Draw | null>(null);
+
+  const vectorSourceRef = useRef<VectorSource | null>(null);
+
+  const lastFeatureRef = useRef<Feature | null>(null);
+
+  const [isReady, setIsReady] = useState(false);
+
+  const [metrics, setMetrics] = useState<FarmMetrics | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) {
@@ -28,18 +53,130 @@ export function MapView({ onMapReady }: MapViewProps) {
       zoom: MAP_CONFIG.zoom,
     });
 
-    mapRef.current = map;
+    const { source, layer } = createDrawLayer();
 
-    onMapReady?.(map);
+    map.addLayer(layer);
+
+    mapRef.current = map;
+    vectorSourceRef.current = source;
+
+    setIsReady(true);
 
     return () => {
+      if (drawRef.current) {
+        map.removeInteraction(drawRef.current);
+      }
+
       map.setTarget(undefined);
+
       mapRef.current = null;
+      drawRef.current = null;
+      vectorSourceRef.current = null;
+      lastFeatureRef.current = null;
     };
-  }, [onMapReady]);
+  }, []);
+
+  function updateMetrics(polygon: Polygon) {
+    const area = calculateArea(polygon);
+
+    const perimeter = calculatePerimeter(polygon);
+
+    setMetrics({
+      areaInSquareMeters: area.squareMeters,
+
+      areaInHectares: area.hectares,
+
+      perimeterInMeters: perimeter.meters,
+
+      perimeterInKilometers: perimeter.kilometers,
+    });
+  }
+
+  function handleStartDrawing() {
+    const map = mapRef.current;
+    const source = vectorSourceRef.current;
+
+    if (!map || !source) {
+      return;
+    }
+
+    source.clear();
+
+    setMetrics(null);
+
+    lastFeatureRef.current = null;
+
+    if (drawRef.current) {
+      map.removeInteraction(drawRef.current);
+
+      drawRef.current = null;
+    }
+
+    const draw = createDrawInteraction({
+      source,
+    });
+
+    draw.on("drawstart", () => {
+      source.clear();
+
+      setMetrics(null);
+
+      lastFeatureRef.current = null;
+    });
+
+    draw.on("drawend", (event) => {
+      const feature = event.feature;
+
+      const geometry = feature.getGeometry();
+
+      if (!geometry) {
+        return;
+      }
+
+      if (geometry.getType() !== "Polygon") {
+        return;
+      }
+
+      const polygon = geometry as Polygon;
+
+      lastFeatureRef.current = feature;
+
+      updateMetrics(polygon);
+
+      map.removeInteraction(draw);
+
+      drawRef.current = null;
+    });
+
+    map.addInteraction(draw);
+
+    drawRef.current = draw;
+  }
+
+  function handleClear() {
+    const source = vectorSourceRef.current;
+
+    if (!source) {
+      return;
+    }
+
+    clearFeatures(source);
+
+    setMetrics(null);
+
+    lastFeatureRef.current = null;
+  }
 
   return (
-    <section className="h-full w-full">
+    <section className="relative h-full w-full">
+      {isReady && (
+        <>
+          <Toolbar onDraw={handleStartDrawing} onClear={handleClear} />
+
+          <AreaPanel metrics={metrics} />
+        </>
+      )}
+
       <MapContainer mapRef={containerRef} />
     </section>
   );

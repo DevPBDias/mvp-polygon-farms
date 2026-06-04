@@ -36,7 +36,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, message, type }]);
 
-    // Auto-remove toast after 3.5 seconds
     setTimeout(() => {
       removeToast(id);
     }, 3500);

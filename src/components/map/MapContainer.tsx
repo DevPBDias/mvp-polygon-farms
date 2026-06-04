@@ -20,10 +20,8 @@ export function MapContainer({
           : "h-[500px] w-full rounded-2xl border border-white/20 bg-stone-50 shadow-md overflow-hidden"
       }`}
     >
-      {/* Target element for OpenLayers rendering */}
       <div ref={mapRef} className="h-full w-full" />
 
-      {/* Inline map placeholder banner/overlay (Only when not expanded) */}
       {!isFullscreen && (
         <div className="absolute top-4 left-4 z-10 flex items-center gap-2 rounded-xl border border-white/20 bg-white/70 px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-md backdrop-blur-md">
           <Map size={13} className="text-emerald-600" />
@@ -31,7 +29,6 @@ export function MapContainer({
         </div>
       )}
 
-      {/* Fullscreen Expand/Minimize Toggle Button */}
       <button
         onClick={onToggleFullscreen}
         title={isFullscreen ? "Minimizar Mapa" : "Expandir Mapa"}

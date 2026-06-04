@@ -21,13 +21,12 @@ export function Description() {
 
           {/* Stepper Timeline Section */}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 relative">
-            {/* Step 1 */}
             <div className="flex flex-col gap-2 relative">
               <div className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white font-bold text-xs shadow-md z-10 shrink-0">
                   1
                 </div>
-                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 -z-0"></div>
+                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 z-0"></div>
                 <h4 className="text-xs font-bold text-stone-800">
                   Expanda o Mapa
                 </h4>
@@ -38,13 +37,12 @@ export function Description() {
               </p>
             </div>
 
-            {/* Step 2 */}
             <div className="flex flex-col gap-2 relative">
               <div className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white font-bold text-xs shadow-md z-10 shrink-0">
                   2
                 </div>
-                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 -z-0"></div>
+                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 z-0"></div>
                 <h4 className="text-xs font-bold text-stone-800">
                   Desenhe no Mapa
                 </h4>
@@ -55,13 +53,12 @@ export function Description() {
               </p>
             </div>
 
-            {/* Step 3 */}
             <div className="flex flex-col gap-2 relative">
               <div className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white font-bold text-xs shadow-md z-10 shrink-0">
                   3
                 </div>
-                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 -z-0"></div>
+                <div className="hidden lg:block absolute left-7 right-0 top-3.5 h-[2px] bg-stone-250/60 z-0"></div>
                 <h4 className="text-xs font-bold text-stone-800">
                   Mapeie Vértices
                 </h4>
@@ -72,7 +69,6 @@ export function Description() {
               </p>
             </div>
 
-            {/* Step 4 */}
             <div className="flex flex-col gap-2 relative">
               <div className="flex items-center gap-3">
                 <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white font-bold text-xs shadow-md z-10 shrink-0">

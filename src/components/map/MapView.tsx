@@ -18,8 +18,7 @@ import { ExportPanel } from "../toolbar/ExportPanel";
 import { LayerSwitcher } from "../toolbar/LayerSwitcher";
 import { CoordinatesPanel } from "./CoordinatesPanel";
 import { FarmForm } from "../farm/FarmForm";
-import { FarmList } from "../farm/FarmList";
-import { FarmHistory } from "../farm/FarmHistory";
+import { SidePanel } from "../farm/SidePanel";
 import { Farm } from "@/types/farm.types";
 import { useToast } from "@/components/ui/Toast";
 import { ConfirmationModal } from "@/components/ui/ConfirmationModal";
@@ -175,29 +174,26 @@ export function MapView({ isFullscreen, setIsFullscreen }: MapViewProps) {
           />
 
           {/* Painéis da Esquerda */}
-          <div className="fixed left-4 top-4 z-60 flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
-            <div className="pointer-events-auto flex flex-col gap-3">
-              <FarmList
+          <div className="fixed left-4 top-4 z-60 pointer-events-none">
+            <div className="pointer-events-auto">
+              <SidePanel
                 farms={farms}
                 onSelectFarm={handleSelectFarm}
                 onDeleteFarm={handleDeleteFarm}
                 selectedFarmId={selectedFarmId}
               />
-              <FarmHistory farms={farms} />
             </div>
           </div>
 
           {/* Painéis da Direita */}
-          <div className="fixed right-4 top-1/2 -translate-y-1/2 z-[60] flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
+          <div className="fixed right-4 top-1/2 -translate-y-1/2 z-60 flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
             <div className="pointer-events-auto flex flex-col gap-3">
               <AreaPanel metrics={metrics} />
 
-              {/* Form de criação de fazenda */}
               {metrics && !selectedFarmId && (
                 <FarmForm onSubmit={handleSaveFarm} />
               )}
 
-              {/* Form de edição de fazenda existente */}
               {metrics && selectedFarmId && (
                 <FarmForm
                   initialName={selectedFarm?.name}

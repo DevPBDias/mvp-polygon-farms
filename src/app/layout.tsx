@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Polígono do mapa",
-  description: "Gerenciamento de polígonos do mapa",
+  title: "TerraMetrics - Polígono do mapa",
+  description: "Medição Geoespacial Simplificada com OpenStreetMap",
 };
 
 export default function RootLayout({

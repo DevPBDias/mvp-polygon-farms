@@ -26,14 +26,27 @@ export function MapView() {
   const { containerRef, map, vectorSource, isReady } = useMap();
   const { metrics, coordinates, lastFeature, startDrawing, clearDrawing, loadFeature } =
     useFarmDrawing({ map, vectorSource });
-  const { farms, saveFarm, deleteFarm } = useFarmStorage();
+  const { farms, saveFarm, updateFarm, deleteFarm } = useFarmStorage();
   const { currentLayer, setCurrentLayer } = useLayerSwitcher(map);
   const [selectedFarmId, setSelectedFarmId] = useState<string>();
+
+  const selectedFarm = farms.find((f) => f.id === selectedFarmId);
+
+  const handleStartDrawing = () => {
+    setSelectedFarmId(undefined);
+    startDrawing();
+  };
 
   const handleSaveFarm = (name: string) => {
     if (!lastFeature || !metrics) return;
     const geojsonString = exportGeoJson(lastFeature);
     saveFarm(name, metrics.areaInHectares, metrics.perimeterInKilometers, geojsonString, coordinates);
+  };
+
+  const handleUpdateFarm = (name: string) => {
+    if (!selectedFarmId || !metrics || !lastFeature) return;
+    const geojsonString = exportGeoJson(lastFeature);
+    updateFarm(selectedFarmId, name, metrics.areaInHectares, metrics.perimeterInKilometers, geojsonString, coordinates);
   };
 
   const handleSelectFarm = (farm: Farm) => {
@@ -60,6 +73,7 @@ export function MapView() {
   };
 
   const handleImportGeoJson = (file: File) => {
+    setSelectedFarmId(undefined);
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== "string") return;
@@ -83,7 +97,7 @@ export function MapView() {
       {isReady && (
         <>
           {/* Toolbar centralizada no topo */}
-          <Toolbar onDraw={startDrawing} onClear={() => { clearDrawing(); setSelectedFarmId(undefined); }} />
+          <Toolbar onDraw={handleStartDrawing} onClear={() => { clearDrawing(); setSelectedFarmId(undefined); }} />
 
           {/* Painéis da Esquerda */}
           <div className="absolute left-4 top-4 z-10 flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
@@ -99,10 +113,23 @@ export function MapView() {
           </div>
 
           {/* Painéis da Direita */}
-          <div className="absolute right-4 top-4 z-10 flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-3 max-h-[calc(100vh-2rem)] overflow-y-auto pointer-events-none">
             <div className="pointer-events-auto flex flex-col gap-3">
               <AreaPanel metrics={metrics} />
+              
+              {/* Form de criação de fazenda */}
               {metrics && !selectedFarmId && <FarmForm onSubmit={handleSaveFarm} />}
+              
+              {/* Form de edição de fazenda existente */}
+              {metrics && selectedFarmId && (
+                <FarmForm
+                  initialName={selectedFarm?.name}
+                  onSubmit={handleUpdateFarm}
+                  title="Editar Fazenda"
+                  buttonLabel="Salvar Alterações"
+                />
+              )}
+              
               <CoordinatesPanel coordinates={coordinates} />
             </div>
           </div>

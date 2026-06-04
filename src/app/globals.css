@@ -29,3 +29,11 @@ body {
 .ol-attribution {
   display: none !important;
 }
+
+/* Esconder barra de rolagem nos painéis flutuantes */
+.pointer-events-none::-webkit-scrollbar {
+  display: none;
+}
+.pointer-events-none {
+  scrollbar-width: none;
+}

@@ -30,9 +30,24 @@ export function useFarmStorage() {
     loadFarms();
   };
 
+  const updateFarm = (id: string, name: string, area: number, perimeter: number, geojson: string, coordinates: [number, number][]) => {
+    const existing = farms.find((f) => f.id === id);
+    if (!existing) return;
+    storage.updateFarm({
+      ...existing,
+      name,
+      area,
+      perimeter,
+      geojson,
+      coordinates,
+    });
+    loadFarms();
+  };
+
   return {
     farms,
     saveFarm,
+    updateFarm,
     deleteFarm,
     reloadFarms: loadFarms,
   };

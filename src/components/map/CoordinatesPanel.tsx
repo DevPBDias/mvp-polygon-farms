@@ -21,7 +21,7 @@ export function CoordinatesPanel({ coordinates }: CoordinatesPanelProps) {
   }
 
   return (
-    <div className="absolute top-48 right-4 z-10 w-64 overflow-hidden rounded-2xl border border-white/20 bg-white/70 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
+    <div className="w-64 overflow-hidden rounded-2xl border border-white/20 bg-white/70 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-md">
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-black/5 bg-white/40 px-4 py-3">
         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600/10">

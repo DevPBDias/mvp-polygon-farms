@@ -14,7 +14,7 @@ import {
  */
 export function createWmsLayer(config: WmsLayerConfig): TileLayer {
   const source = new TileWMS({
-    url: WMS_BASE_URL,
+    url: config.url ?? WMS_BASE_URL,
     params: {
       ...WMS_DEFAULT_PARAMS,
       LAYERS: config.layer,

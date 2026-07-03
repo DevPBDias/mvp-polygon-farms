@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS public.car_imoveis_import (
     cod_imovel VARCHAR(100),
     area_ha DOUBLE PRECISION,
     proprietario VARCHAR(255),
-    geom GEOMETRY(MultiPolygon, 4674) -- CRS original do arquivo (SIRGAS 2000)
+    geom GEOMETRY(Geometry, 4674) -- CRS original do arquivo (SIRGAS 2000)
 );
 
 -- Tabela SIGEF Oficial
@@ -48,5 +48,5 @@ CREATE TABLE IF NOT EXISTS public.sigef_imoveis_import (
     cod_parcela VARCHAR(100),
     area_ha DOUBLE PRECISION,
     detentor VARCHAR(255),
-    geom GEOMETRY(MultiPolygon, 4674)
+    geom GEOMETRY(Geometry, 4674)
 );

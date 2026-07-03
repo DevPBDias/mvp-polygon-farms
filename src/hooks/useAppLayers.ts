@@ -56,6 +56,10 @@ export function useAppLayers(map: OlMap | null) {
   const fetchVectorData = useCallback(async () => {
     if (!map) return;
 
+    // Só busca dados PostGIS a partir de zoom 10 (evita queries com milhares de resultados)
+    const zoom = map.getView().getZoom() ?? 0;
+    if (zoom < 10) return;
+
     // Obtém extensão visível
     const extent = map.getView().calculateExtent(map.getSize());
     const xmin = extent[0];

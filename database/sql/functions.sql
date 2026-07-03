@@ -1,4 +1,3 @@
--- Função de busca espacial (RPC) para feições visíveis no viewport
 CREATE OR REPLACE FUNCTION public.get_features_in_extent(
     table_name text,
     xmin double precision,
@@ -16,11 +15,11 @@ DECLARE
 BEGIN
     query_str := format(
         'SELECT 
-            id::text,
-            row_to_json((SELECT d FROM (SELECT * ) d))::jsonb - ''geom'' as properties,
-            ST_AsGeoJSON(geom) as geojson
-         FROM %I
-         WHERE geom && ST_MakeEnvelope($1, $2, $3, $4, 3857)',
+            t.id::text,
+            row_to_json(t)::jsonb - ''geom'' as properties,
+            ST_AsGeoJSON(t.geom) as geojson
+         FROM %I t
+         WHERE t.geom && ST_MakeEnvelope($1, $2, $3, $4, 3857)',
         table_name
     );
     RETURN QUERY EXECUTE query_str USING xmin, ymin, xmax, ymax;
@@ -39,14 +38,16 @@ BEGIN
     -- Remove geometrias vazias da staging
     DELETE FROM public.car_imoveis_import WHERE ST_IsEmpty(geom);
 
-    -- Insere na tabela oficial convertendo para 3857 e tratando conflitos
+    -- Insere na tabela oficial convertendo para 3857 (ST_Multi garante MultiPolygon)
+    -- DISTINCT ON elimina duplicatas de cod_imovel na staging antes do INSERT
     INSERT INTO public.car_imoveis (cod_imovel, area_ha, proprietario, geom)
-    SELECT 
+    SELECT DISTINCT ON (cod_imovel)
         cod_imovel,
         area_ha,
         proprietario,
-        ST_Transform(geom, 3857)
+        ST_Multi(ST_Transform(geom, 3857))
     FROM public.car_imoveis_import
+    ORDER BY cod_imovel
     ON CONFLICT (cod_imovel) DO UPDATE 
     SET 
         area_ha = EXCLUDED.area_ha,
@@ -71,14 +72,17 @@ BEGIN
     -- Remove geometrias vazias da staging
     DELETE FROM public.sigef_imoveis_import WHERE ST_IsEmpty(geom);
 
-    -- Insere na tabela oficial convertendo para 3857 e tratando conflitos
+    -- Insere na tabela oficial convertendo para 3857 (ST_Multi garante MultiPolygon)
+    -- DISTINCT ON elimina duplicatas de cod_parcela na staging antes do INSERT
+    -- area_ha calculada da geometria pois o Shapefile do SIGEF não possui esse atributo
     INSERT INTO public.sigef_imoveis (cod_parcela, area_ha, detentor, geom)
-    SELECT 
+    SELECT DISTINCT ON (cod_parcela)
         cod_parcela,
-        area_ha,
+        ROUND((ST_Area(ST_Transform(geom, 4326)::geography) / 10000)::numeric, 4),
         detentor,
-        ST_Transform(geom, 3857)
+        ST_Multi(ST_Transform(geom, 3857))
     FROM public.sigef_imoveis_import
+    ORDER BY cod_parcela
     ON CONFLICT (cod_parcela) DO UPDATE 
     SET 
         area_ha = EXCLUDED.area_ha,

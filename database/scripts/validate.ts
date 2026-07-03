@@ -98,4 +98,17 @@ export class GeometryValidationService {
       invalid: invalidData?.length || 0
     };
   }
+
+  /**
+   * Normaliza chaves de atributos para letras minúsculas (evita problemas com Shapefiles)
+   */
+  static normalizeProperties(properties: any): any {
+    if (!properties) return {};
+    const normalized: any = {};
+    for (const key of Object.keys(properties)) {
+      normalized[key.toLowerCase()] = properties[key];
+    }
+    return normalized;
+  }
 }
+

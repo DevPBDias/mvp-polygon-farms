@@ -136,12 +136,15 @@ A aba **"Histórico"** no painel esquerdo exibe todas as fazendas ordenadas da m
 
 O painel esquerdo possui uma terceira aba: **"Camadas"**.
 
-Nela estão disponíveis as camadas WMS do [GeoPortal do Governo do Tocantins](https://geoportal.to.gov.br):
+Atualmente há **33 camadas WMS** configuradas a partir do [GeoPortal do Governo do Tocantins](https://geoportal.to.gov.br), organizadas nos workspaces:
 
-| Camada | Descrição |
-|--------|-----------|
-| ☐ Limites Municipais | Delimitação dos municípios do Tocantins (2022) |
-| ☐ Sedes dos Municípios | Localização das sedes municipais |
+| Workspace / Serviço | Exemplos de camadas |
+|---------------------|---------------------|
+| `base_tematica_tocantins` | Limites municipais, sedes, rodovias, ferrovias, hidrografia, geologia, solos... |
+| `estatistica` | Rebanho bovino, soja, milho, PIB, dengue... |
+| `zoneamento_ecologico_economico` | Cobertura e uso da terra 2015 |
+
+A lista completa com nomes técnicos está em **[WMS_CATALOG.md](./WMS_CATALOG.md)**.
 
 **Como usar:**
 
@@ -253,30 +256,28 @@ src/lib/map/wmsLayersConfig.ts
 Abra o arquivo e adicione um novo objeto ao array `WMS_LAYERS_CONFIG`:
 
 ```ts
-export const WMS_LAYERS_CONFIG: WmsLayerConfig[] = [
-  {
-    id: "municipios",
-    name: "Limites Municipais",
-    layer: "base_tematica_tocantins:LimiteMunicipal_AGM_TO_2022_A",
-    zIndex: 2,
-  },
-  {
-    id: "sedes",
-    name: "Sedes dos Municípios",
-    layer: "base_tematica_tocantins:sedes",
-    zIndex: 3,
-  },
+// ✅ Exemplo: camada de workspace padrão (base_tematica_tocantins)
+{
+  id: "nova_camada",           // ID único (snake_case, sem espaços)
+  name: "Nova Camada",         // Nome exibido no painel de camadas
+  layer: "workspace:layer",    // Nome técnico (ver WMS_CATALOG.md)
+  url: "https://geoportal.to.gov.br/geoserver/base_tematica_tocantins/wms", // URL do workspace
+  zIndex: 4,                   // Ordem (1–9; maior = acima)
+  opacity: 1,                  // Opcional: 0.0 a 1.0 (padrão: 1)
+},
 
-  // ✅ Adicione novas camadas abaixo:
-  {
-    id: "rodovias",           // ID único (snake_case, sem espaços)
-    name: "Rodovias",         // Nome exibido no painel de camadas
-    layer: "workspace:layer", // Nome da camada no GeoServer
-    zIndex: 4,                // Ordem (1–9; maior = acima)
-    opacity: 1,               // Opcional: 0.0 a 1.0 (padrão: 1)
-  },
-];
+// ✅ Exemplo: camada de workspace de estatística
+{
+  id: "bovino",
+  name: "Rebanho Bovino",
+  layer: "bovino1989_2018",
+  url: "https://geoportal.to.gov.br/geoserver/estatistica/wms",
+  zIndex: 4,
+  opacity: 0.7,
+},
 ```
+
+> 💡 Consulte **[WMS_CATALOG.md](./WMS_CATALOG.md)** para a lista completa de camadas disponíveis com seus nomes técnicos e URLs corretas.
 
 ### O que acontece automaticamente
 
@@ -293,20 +294,26 @@ Ao salvar o arquivo, **sem alterar nenhum outro código**:
 |-------|------|-------------|-----------|
 | `id` | `string` | ✅ | Identificador único interno (ex: `"rodovias"`) |
 | `name` | `string` | ✅ | Rótulo exibido no painel (ex: `"Rodovias"`) |
-| `layer` | `string` | ✅ | Nome da camada no GeoServer (`"workspace:layer"`) |
+| `layer` | `string` | ✅ | Nome da camada no GeoServer (`"workspace:layer"` ou `"layer"`) |
+| `url` | `string` | — | URL base do workspace WMS. Se omitido, usa o endpoint global `ows` |
 | `zIndex` | `number` | — | Ordem de sobreposição entre 1 e 9 (padrão: `2`) |
 | `opacity` | `number` | — | Opacidade inicial de 0 a 1 (padrão: `1`) |
 
-### GeoServer do Governo do Tocantins
+### Workspaces WMS disponíveis no GeoPortal do Tocantins
 
-- **Endpoint WMS:** `https://geoportal.to.gov.br/geoserver/ows`
-- **Versão:** 1.1.0
-- **Formato:** `image/png` com transparência
+| Workspace | URL Base |
+|-----------|----------|
+| Global (todos os workspaces) | `https://geoportal.to.gov.br/geoserver/ows` |
+| Base Temática Tocantins | `https://geoportal.to.gov.br/geoserver/base_tematica_tocantins/wms` |
+| Estatística | `https://geoportal.to.gov.br/geoserver/estatistica/wms` |
+| Zoneamento Ecológico-Econômico | `https://geoportal.to.gov.br/geoserver/zoneamento_ecologico_economico/wms` |
+| Imagens de Satélite | `https://geoportal.to.gov.br/geoserver/imagens/wms` |
+| Base Temática Palmas | `https://geoportal.to.gov.br/geoserver/base_tematica_palmas/wms` |
 
-Para descobrir os nomes de camadas disponíveis, acesse o **GetCapabilities**:
+Para descobrir os nomes de camadas de um workspace específico:
 
 ```
-https://geoportal.to.gov.br/geoserver/ows?SERVICE=WMS&VERSION=1.1.0&REQUEST=GetCapabilities
+https://geoportal.to.gov.br/geoserver/{workspace}/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities
 ```
 
 ---

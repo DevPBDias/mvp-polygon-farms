@@ -5,6 +5,7 @@ import { useMap } from "@/hooks/useMap";
 import { useFarmDrawing } from "@/hooks/useFarmDrawing";
 import { useFarmStorage } from "@/hooks/useFarmStorage";
 import { useLayerSwitcher } from "@/hooks/useLayerSwitcher";
+import { useWmsLayers } from "@/hooks/useWmsLayers";
 
 import { exportGeoJson } from "@/lib/map/exportGeoJson";
 import { importGeoJson } from "@/lib/map/importGeoJson";
@@ -40,6 +41,7 @@ export function MapView({ isFullscreen, setIsFullscreen }: MapViewProps) {
   } = useFarmDrawing({ map, vectorSource });
   const { farms, saveFarm, updateFarm, deleteFarm } = useFarmStorage();
   const { currentLayer, setCurrentLayer } = useLayerSwitcher(map);
+  const { activeLayers, toggleLayer } = useWmsLayers(map);
   const { toast } = useToast();
   const [selectedFarmId, setSelectedFarmId] = useState<string>();
   const [farmToDelete, setFarmToDelete] = useState<Farm | null>(null);
@@ -181,6 +183,8 @@ export function MapView({ isFullscreen, setIsFullscreen }: MapViewProps) {
                 onSelectFarm={handleSelectFarm}
                 onDeleteFarm={handleDeleteFarm}
                 selectedFarmId={selectedFarmId}
+                activeLayers={activeLayers}
+                onToggleLayer={toggleLayer}
               />
             </div>
           </div>

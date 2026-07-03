@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import { Farm } from "@/types/farm.types";
-import { List, History, Trash2, ChevronRight, Calendar } from "lucide-react";
+import { List, History, Trash2, ChevronRight, Calendar, Layers } from "lucide-react";
+import { WmsLayersPanel } from "@/components/toolbar/WmsLayersPanel";
 
 interface SidePanelProps {
   farms: Farm[];
   onSelectFarm: (farm: Farm) => void;
   onDeleteFarm: (id: string) => void;
   selectedFarmId?: string;
+  /** Ids das camadas WMS atualmente ativas */
+  activeLayers: Set<string>;
+  /** Callback para ligar/desligar uma camada WMS pelo id */
+  onToggleLayer: (id: string) => void;
 }
 
 export function SidePanel({
@@ -16,8 +21,10 @@ export function SidePanel({
   onSelectFarm,
   onDeleteFarm,
   selectedFarmId,
+  activeLayers,
+  onToggleLayer,
 }: SidePanelProps) {
-  const [activeTab, setActiveTab] = useState<"list" | "history">("list");
+  const [activeTab, setActiveTab] = useState<"list" | "history" | "layers">("list");
 
   const sortedFarms = [...farms].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -29,7 +36,7 @@ export function SidePanel({
       <div className="flex border-b border-black/5 bg-white/40">
         <button
           onClick={() => setActiveTab("list")}
-          className={`flex flex-1 items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+          className={`flex flex-1 items-center justify-center gap-1.5 px-3 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
             activeTab === "list"
               ? "text-emerald-700 border-b-2 border-emerald-600"
               : "text-stone-500 hover:text-stone-700"
@@ -40,7 +47,7 @@ export function SidePanel({
         </button>
         <button
           onClick={() => setActiveTab("history")}
-          className={`flex flex-1 items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+          className={`flex flex-1 items-center justify-center gap-1.5 px-3 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
             activeTab === "history"
               ? "text-emerald-700 border-b-2 border-emerald-600"
               : "text-stone-500 hover:text-stone-700"
@@ -49,11 +56,29 @@ export function SidePanel({
           <History size={13} />
           Histórico
         </button>
+        <button
+          onClick={() => setActiveTab("layers")}
+          className={`flex flex-1 items-center justify-center gap-1.5 px-3 py-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            activeTab === "layers"
+              ? "text-emerald-700 border-b-2 border-emerald-600"
+              : "text-stone-500 hover:text-stone-700"
+          }`}
+        >
+          <Layers size={13} />
+          Camadas
+          {activeLayers.size > 0 && (
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-bold text-white">
+              {activeLayers.size}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* Tab Content */}
       <div className="max-h-[380px] overflow-y-auto p-3">
-        {activeTab === "list" ? (
+        {activeTab === "layers" ? (
+          <WmsLayersPanel activeLayers={activeLayers} onToggleLayer={onToggleLayer} />
+        ) : activeTab === "list" ? (
           farms.length === 0 ? (
             <p className="text-center py-8 text-xs text-stone-400 italic">
               Nenhuma fazenda salva ainda.
